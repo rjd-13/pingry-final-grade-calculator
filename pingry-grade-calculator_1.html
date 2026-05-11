@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pingry Final Grade Calculator</title>
+  <meta name="description" content="Calculate your final Pingry course grade. Enter your Semester 1, Semester 2, and Final Exam grades and see your result instantly — plus what you need on the final to hit any target grade." />
+  <meta property="og:title" content="Pingry Final Grade Calculator" />
+  <meta property="og:description" content="Enter your semester grades and see exactly what you need on the final to hit any target grade." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f1f3d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0f1f3d;
+      --navy-mid:   #1a3360;
+      --gold:       #c5a028;
+      --gold-light: #e8c04a;
+      --cream:      #f5f0e8;
+      --cream-dark: #ede5d4;
+      --text:       #1a1a2e;
+      --muted:      #6b6b80;
+      --white:      #ffffff;
+      --radius:     4px;
+    }
+
+    body {
+      background-color: var(--cream);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 20px 64px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 39px,
+        rgba(15,31,61,0.04) 39px, rgba(15,31,61,0.04) 40px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    /* Card shell */
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(15,31,61,0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(15,31,61,0.08), 0 1px 4px rgba(15,31,61,0.06);
+    }
+
+    .card-header {
+      background: var(--navy);
+      padding: 14px 28px;
+      display: grid;
+      grid-template-columns: 1fr 80px 80px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .card-header span {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .card-header span:not(:first-child) { text-align: center; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px;
+      gap: 12px;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(15,31,61,0.07);
+      transition: background 0.15s;
+    }
+
+    .row:last-of-type { border-bottom: none; }
+    .row:hover { background: rgba(197,160,40,0.03); }
+
+    .row-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .row-label strong {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    .row-label small {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .row-weight {
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    select {
+      width: 80px;
+      padding: 8px 22px 8px 6px;
+      border: 1.5px solid rgba(15,31,61,0.2);
+      border-radius: var(--radius);
+      background-color: var(--cream);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230f1f3d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      color: var(--navy);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197,160,40,0.15);
+    }
+
+    .divider {
+      height: 3px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 60%, var(--gold) 100%);
+    }
+
+    /* Result panel */
+    .result-panel {
+      padding: 28px;
+      background: var(--navy);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-panel::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(197,160,40,0.08);
+    }
+
+    .result-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -20px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(197,160,40,0.05);
+    }
+
+    .result-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 12px;
+    }
+
+    .result-grade {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1;
+      letter-spacing: -2px;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .result-grade.empty {
+      color: rgba(255,255,255,0.15);
+      font-size: 48px;
+      letter-spacing: 0;
+    }
+
+    .result-numeric {
+      margin-top: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.05em;
+    }
+
+    .result-numeric.hidden { opacity: 0; }
+
+    .breakdown {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .breakdown-item {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.04em;
+    }
+
+    .breakdown-item.hidden { opacity: 0; }
+    .breakdown-item span { color: rgba(255,255,255,0.6); }
+
+    /* Hypothetical card */
+    .hypo-card {
+      margin-top: 20px;
+      background: var(--white);
+      border: 1px solid rgba(15,31,61,0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(15,31,61,0.08), 0 1px 4px rgba(15,31,61,0.06);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .hypo-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .hypo-header {
+      background: var(--navy-mid);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hypo-header span {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .hypo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 28px;
+      border-bottom: 1px solid rgba(15,31,61,0.06);
+    }
+
+    .hypo-row:last-child { border-bottom: none; }
+    .hypo-row.guaranteed { background: rgba(197,160,40,0.05); }
+    .hypo-row.impossible { opacity: 0.32; }
+
+    .hypo-grade-label {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .hypo-row.impossible .hypo-grade-label { color: var(--muted); }
+
+    .hypo-needed {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-impossible { background: rgba(15,31,61,0.07); color: var(--muted); }
+    .pill-guaranteed { background: rgba(197,160,40,0.2); color: #7a600f; }
+    .pill-grade      { background: rgba(15,31,61,0.08); color: var(--navy); }
+
+    .or-better {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 420px) {
+      .card-header, .row, .hypo-header, .hypo-row { padding-left: 16px; padding-right: 16px; }
+      .result-panel { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <header>
+      <h1>Pingry Final Grade Calculator</h1>
+      <p>Semester 1 &amp; 2 each 42.5%&nbsp;&nbsp;·&nbsp;&nbsp;Final Exam 15%</p>
+    </header>
+
+    <div class="card">
+      <div class="card-header">
+        <span>Component</span>
+        <span>Weight</span>
+        <span>Grade</span>
+      </div>
+
+      <div class="row">
+        <div class="row-label">
+          <strong>Semester 1</strong>
+          <small>First semester grade</small>
+        </div>
+        <div class="row-weight">42.5%</div>
+        <select id="s1" onchange="calculate()">
+          <option value="">--</option>
+          <option value="14">A+</option>
+          <option value="13">A</option>
+          <option value="12">A&#8722;</option>
+          <option value="11">B+</option>
+          <option value="10">B</option>
+          <option value="9">B&#8722;</option>
+          <option value="8">C+</option>
+          <option value="7">C</option>
+          <option value="6">C&#8722;</option>
+          <option value="5">D+</option>
+          <option value="4">D</option>
+          <option value="3">D&#8722;</option>
+          <option value="1">F</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="row-label">
+          <strong>Semester 2</strong>
+          <small>Second semester grade</small>
+        </div>
+        <div class="row-weight">42.5%</div>
+        <select id="s2" onchange="calculate()">
+          <option value="">--</option>
+          <option value="14">A+</option>
+          <option value="13">A</option>
+          <option value="12">A&#8722;</option>
+          <option value="11">B+</option>
+          <option value="10">B</option>
+          <option value="9">B&#8722;</option>
+          <option value="8">C+</option>
+          <option value="7">C</option>
+          <option value="6">C&#8722;</option>
+          <option value="5">D+</option>
+          <option value="4">D</option>
+          <option value="3">D&#8722;</option>
+          <option value="1">F</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="row-label">
+          <strong>Final Exam</strong>
+          <small>Year-end final</small>
+        </div>
+        <div class="row-weight">15%</div>
+        <select id="fin" onchange="calculate()">
+          <option value="">--</option>
+          <option value="14">A+</option>
+          <option value="13">A</option>
+          <option value="12">A&#8722;</option>
+          <option value="11">B+</option>
+          <option value="10">B</option>
+          <option value="9">B&#8722;</option>
+          <option value="8">C+</option>
+          <option value="7">C</option>
+          <option value="6">C&#8722;</option>
+          <option value="5">D+</option>
+          <option value="4">D</option>
+          <option value="3">D&#8722;</option>
+          <option value="1">F</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-panel">
+        <div class="result-label">Final Course Grade</div>
+        <div class="result-grade empty" id="result-grade">?</div>
+        <div class="result-numeric hidden" id="result-numeric"></div>
+        <div class="breakdown">
+          <div class="breakdown-item hidden" id="bd-s1">S1 <span id="bd-s1-val"></span></div>
+          <div class="breakdown-item hidden" id="bd-s2">S2 <span id="bd-s2-val"></span></div>
+          <div class="breakdown-item hidden" id="bd-fin">Final <span id="bd-fin-val"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hypothetical table -->
+    <div class="hypo-card" id="hypo-card">
+      <div class="hypo-header">
+        <span>To earn this grade&hellip;</span>
+        <span>You need on the Final</span>
+      </div>
+      <div id="hypo-rows"></div>
+    </div>
+
+    <footer>14-pt scale&nbsp;&nbsp;&middot;&nbsp;&nbsp;Pingry School</footer>
+  </div>
+
+  <script>
+    const SCALE = [
+      { pts: 14, letter: 'A+'  },
+      { pts: 13, letter: 'A'   },
+      { pts: 12, letter: 'A\u2212' },
+      { pts: 11, letter: 'B+'  },
+      { pts: 10, letter: 'B'   },
+      { pts:  9, letter: 'B\u2212' },
+      { pts:  8, letter: 'C+'  },
+      { pts:  7, letter: 'C'   },
+      { pts:  6, letter: 'C\u2212' },
+      { pts:  5, letter: 'D+'  },
+      { pts:  4, letter: 'D'   },
+      { pts:  3, letter: 'D\u2212' },
+      { pts:  1, letter: 'F'   },
+    ];
+
+    // Minimum weighted score needed to round to each grade
+    const LOWER_BOUND = {
+      14: 13.5, 13: 12.5, 12: 11.5,
+      11: 10.5, 10:  9.5,  9:  8.5,
+       8:  7.5,  7:  6.5,  6:  5.5,
+       5:  4.5,  4:  3.5,  3:  2.0,
+       1:  0.0,
+    };
+
+    const SCALE_ASC = [...SCALE].reverse(); // F → A+
+
+    function ptToLetter(pts) {
+      return SCALE.find(g => g.pts === pts)?.letter || '?';
+    }
+
+    function nearestGrade(score) {
+      let closest = SCALE[0], minDist = Infinity;
+      for (const g of SCALE) {
+        const d = Math.abs(score - g.pts);
+        if (d < minDist) { minDist = d; closest = g; }
+      }
+      return closest;
+    }
+
+    // Lowest valid final grade (scale entry) needed to reach targetPts
+    // Returns null = impossible, 'any' = even F works
+    function minFinalForTarget(base, targetPts) {
+      const rawMin = (LOWER_BOUND[targetPts] - base) / 0.15;
+      if (rawMin > 14) return null;
+      if (rawMin <= 1) return 'any';
+      // find the lowest scale value >= rawMin
+      for (const g of SCALE_ASC) {
+        if (g.pts >= rawMin) return g;
+      }
+      return null;
+    }
+
+    function calculate() {
+      const s1  = parseFloat(document.getElementById('s1').value);
+      const s2  = parseFloat(document.getElementById('s2').value);
+      const fin = parseFloat(document.getElementById('fin').value);
+
+      const gradeEl   = document.getElementById('result-grade');
+      const numericEl = document.getElementById('result-numeric');
+      const hypoCard  = document.getElementById('hypo-card');
+
+      // Main result
+      if (isNaN(s1) || isNaN(s2) || isNaN(fin)) {
+        gradeEl.textContent = '?';
+        gradeEl.className = 'result-grade empty';
+        numericEl.classList.add('hidden');
+        ['bd-s1','bd-s2','bd-fin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      } else {
+        const weighted = s1 * 0.425 + s2 * 0.425 + fin * 0.15;
+        const result   = nearestGrade(weighted);
+        gradeEl.textContent = result.letter;
+        gradeEl.className   = 'result-grade';
+        numericEl.textContent = weighted.toFixed(3) + ' / 14 pts weighted';
+        numericEl.classList.remove('hidden');
+        document.getElementById('bd-s1-val').textContent  = ptToLetter(s1);
+        document.getElementById('bd-s2-val').textContent  = ptToLetter(s2);
+        document.getElementById('bd-fin-val').textContent = ptToLetter(fin);
+        ['bd-s1','bd-s2','bd-fin'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      }
+
+      // Hypothetical table — only needs S1 + S2
+      if (isNaN(s1) || isNaN(s2)) {
+        hypoCard.classList.remove('visible');
+        return;
+      }
+
+      const base    = s1 * 0.425 + s2 * 0.425;
+      const rowsEl  = document.getElementById('hypo-rows');
+      rowsEl.innerHTML = '';
+
+      for (const g of SCALE) {
+        const result = minFinalForTarget(base, g.pts);
+
+        const row      = document.createElement('div');
+        const labelEl  = document.createElement('div');
+        const needEl   = document.createElement('div');
+
+        row.className    = 'hypo-row';
+        labelEl.className = 'hypo-grade-label';
+        labelEl.textContent = g.letter;
+        needEl.className = 'hypo-needed';
+
+        if (result === null) {
+          row.classList.add('impossible');
+          needEl.innerHTML = '<span class="pill pill-impossible">Impossible</span>';
+        } else if (result === 'any') {
+          row.classList.add('guaranteed');
+          needEl.innerHTML = '<span class="pill pill-guaranteed">Any grade</span>';
+        } else {
+          needEl.innerHTML = '<span class="pill pill-grade">' + result.letter + '</span><span class="or-better">or better</span>';
+        }
+
+        row.appendChild(labelEl);
+        row.appendChild(needEl);
+        rowsEl.appendChild(row);
+      }
+
+      hypoCard.classList.add('visible');
+    }
+  </script>
+</body>
+</html>
